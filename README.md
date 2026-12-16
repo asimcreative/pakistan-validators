@@ -28,12 +28,14 @@ Validate, normalise and format Pakistani CNICs, mobile numbers, IBANs, NTNs and 
 ## Installation
 
 ```bash
-npm install @asimcreative/pakistan-validators
+npm install github:asimcreative/pakistan-validators
 ```
+
+Not on npm yet, so npm installs it straight from GitHub. npm builds the ESM and CommonJS files during the install (the `prepare` script runs the TypeScript compiler), so the first install takes a little longer. You still import it as `@asimcreative/pakistan-validators`, the name in its `package.json`.
 
 Works in Node 18+ and in any modern browser or bundler (Vite, webpack, Next.js, Nuxt and others).
 
-> The unscoped npm name `pakistan-validators` belongs to an unrelated package, so this one is published under the `@asimcreative` scope.
+> The unscoped npm name `pakistan-validators` belongs to an unrelated package, so this one uses the `@asimcreative` scope.
 
 ## Usage
 
@@ -91,14 +93,21 @@ isValidPostalCode(44000);      // true (integers are accepted)
 
 ### Browser
 
-No build step needed. Load the ES module from a CDN:
+There is no CDN build yet, because the package is not on npm. Use a bundler (see below), or build the files once and serve them with your site:
+
+```bash
+npm install && npm run build   # writes dist/esm/*.js
+# copy dist/esm/ to your site, for example as /js/pakistan-validators/
+```
+
+Then import the ES module from where you put it:
 
 ```html
 <input id="cnic" placeholder="35202-1234567-1">
 <p id="result"></p>
 
 <script type="module">
-  import { isValidCnic, formatCnic } from 'https://cdn.jsdelivr.net/npm/@asimcreative/pakistan-validators/+esm';
+  import { isValidCnic, formatCnic } from '/js/pakistan-validators/index.js';
 
   const input = document.querySelector('#cnic');
   const result = document.querySelector('#result');
@@ -265,6 +274,7 @@ npm install
 npm test            # unit tests (vitest)
 npm run typecheck   # strict TypeScript check of src and tests
 npm run test:dist   # build ESM + CJS and load both builds
+npm run test:pack   # check the installable package contains every entry point
 ```
 
 If you change a rule, please change it in [laravel-pakistan-rules](https://github.com/asimcreative/laravel-pakistan-rules) as well, so the two packages keep giving the same results.

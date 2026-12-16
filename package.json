@@ -1,6 +1,6 @@
 {
   "name": "@asimcreative/pakistan-validators",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Dependency-free validators and formatters for Pakistani data: CNIC, mobile numbers, IBAN, NTN and postal codes. Works in the browser and Node.",
   "keywords": [
     "pakistan",
@@ -57,11 +57,13 @@
   },
   "scripts": {
     "build": "node scripts/clean.mjs && tsc -p tsconfig.esm.json && tsc -p tsconfig.cjs.json && node scripts/cjs-package.mjs",
+    "prepare": "npm run build",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
     "prepublishOnly": "npm run typecheck && npm test && npm run test:dist",
-    "test:dist": "npm run build && node scripts/smoke.mjs"
+    "test:dist": "npm run build && node scripts/smoke.mjs",
+    "test:pack": "node scripts/pack-check.mjs"
   },
   "devDependencies": {
     "typescript": "^7.0.2",
