@@ -4,6 +4,22 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## 1.0.1 - 2026-12-16
+
+### Fixed
+
+- Installing from GitHub (`npm install github:asimcreative/pakistan-validators`)
+  now gives a working package. `dist/` is not committed, so a new `prepare`
+  script builds it during the install; before, the package had no entry files.
+- README: install instructions use the GitHub install, because the package is
+  not on npm yet. The jsDelivr npm CDN snippet, which returned 404, is replaced
+  with instructions for serving the built ES module yourself.
+
+### Added
+
+- `npm run test:pack` checks that the packed package contains every file that
+  `main`, `module`, `types` and `exports` point to.
+
 ## 1.0.0 - 2026-12-16
 
 ### Added
