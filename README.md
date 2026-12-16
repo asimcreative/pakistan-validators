@@ -1,0 +1,274 @@
+# pakistan-validators
+
+Validate, normalise and format Pakistani CNICs, mobile numbers, IBANs, NTNs and postal codes, in the browser or in Node, with zero dependencies.
+
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![TypeScript](https://img.shields.io/badge/language-TypeScript-3178c6.svg)](https://www.typescriptlang.org/)
+[![Dependencies: none](https://img.shields.io/badge/dependencies-none-brightgreen.svg)](package.json)
+
+- **Matches the PHP version.** Same rules and same results as the Laravel package [laravel-pakistan-rules](https://github.com/asimcreative/laravel-pakistan-rules). Your front end and back end accept exactly the same input.
+- **Accepts input as people type it.** `0300-1234567`, `+92 300 1234567` and `00923001234567` all normalise to `+923001234567`.
+- **Never throws.** Every function takes `unknown`. Bad input gives `false` or `null`.
+- **Small and typed.** ESM and CommonJS builds, TypeScript declarations included, tree-shakeable.
+
+## Contents
+
+- [Installation](#installation)
+- [Usage](#usage)
+  - [Node](#node)
+  - [Browser](#browser)
+  - [React form](#react-form)
+  - [Vue](#vue)
+- [API reference](#api-reference)
+- [Rules in detail](#rules-in-detail)
+- [Parity with the PHP package](#parity-with-the-php-package)
+- [Contributing](#contributing)
+- [License](#license)
+
+## Installation
+
+```bash
+npm install @asimcreative/pakistan-validators
+```
+
+Works in Node 18+ and in any modern browser or bundler (Vite, webpack, Next.js, Nuxt and others).
+
+> The unscoped npm name `pakistan-validators` belongs to an unrelated package, so this one is published under the `@asimcreative` scope.
+
+## Usage
+
+### Node
+
+```js
+// ESM
+import { isValidCnic, formatMobile, isValidIban } from '@asimcreative/pakistan-validators';
+
+// CommonJS
+const { isValidCnic, formatMobile, isValidIban } = require('@asimcreative/pakistan-validators');
+
+isValidCnic('35202-1234567-1');                 // true
+formatMobile('0300 1234567', 'international');  // '+92 300 1234567'
+isValidIban('PK36 SCBL 0000 0011 2345 6702');   // true
+```
+
+A quick tour:
+
+```ts
+import {
+  isValidCnic, formatCnic, normalizeCnic, cnicGender,
+  normalizeMobile, isValidMobile, formatMobile,
+  isValidIban, formatIban, normalizeIban, ibanBankCode,
+  isValidNtn, isValidPostalCode,
+} from '@asimcreative/pakistan-validators';
+
+// CNIC
+isValidCnic('3520212345671');       // true  (dashes are optional...)
+isValidCnic('35202-12345671');      // false (...but must be in both places)
+formatCnic('3520212345671');        // '35202-1234567-1'
+normalizeCnic('35202-1234567-1');   // '3520212345671'
+cnicGender('35202-1234567-1');      // 'male'
+cnicGender('35202-1234567-4');      // 'female'
+
+// Mobile numbers
+normalizeMobile('(0300) 123.4567');            // '+923001234567'
+isValidMobile('021-35123456');                 // false (landline)
+formatMobile('+923001234567', 'local');        // '0300-1234567'
+formatMobile('03001234567', 'international');  // '+92 300 1234567'
+formatMobile('03001234567');                   // '+923001234567' (e164 is the default)
+
+// IBAN
+isValidIban('pk36scbl0000001123456702');       // true
+isValidIban('PK37SCBL0000001123456702');       // false (check digits do not match)
+formatIban('pk36scbl0000001123456702');        // 'PK36 SCBL 0000 0011 2345 6702'
+normalizeIban('PK36 SCBL 0000 0011 2345 6702');// 'PK36SCBL0000001123456702'
+ibanBankCode('PK36SCBL0000001123456702');      // 'SCBL'
+
+// NTN and postal codes
+isValidNtn('1234567-8');       // true
+isValidPostalCode('74200');    // true
+isValidPostalCode(44000);      // true (integers are accepted)
+```
+
+### Browser
+
+No build step needed. Load the ES module from a CDN:
+
+```html
+<input id="cnic" placeholder="35202-1234567-1">
+<p id="result"></p>
+
+<script type="module">
+  import { isValidCnic, formatCnic } from 'https://cdn.jsdelivr.net/npm/@asimcreative/pakistan-validators/+esm';
+
+  const input = document.querySelector('#cnic');
+  const result = document.querySelector('#result');
+
+  input.addEventListener('input', () => {
+    result.textContent = isValidCnic(input.value)
+      ? `Valid: ${formatCnic(input.value)}`
+      : 'Not a valid CNIC';
+  });
+</script>
+```
+
+With a bundler, import it the same way as in Node.
+
+### React form
+
+```tsx
+import { useState, type FormEvent } from 'react';
+import { isValidCnic, normalizeCnic, normalizeMobile } from '@asimcreative/pakistan-validators';
+
+export function SignupForm() {
+  const [cnic, setCnic] = useState('');
+  const [mobile, setMobile] = useState('');
+  const [touched, setTouched] = useState(false);
+
+  const mobileE164 = normalizeMobile(mobile);
+  const cnicOk = isValidCnic(cnic);
+
+  function onSubmit(event: FormEvent) {
+    event.preventDefault();
+    setTouched(true);
+
+    if (!cnicOk || mobileE164 === null) {
+      return;
+    }
+
+    // Send normalised values so the server stores one format.
+    fetch('/api/signup', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ cnic: normalizeCnic(cnic), mobile: mobileE164 }),
+    });
+  }
+
+  return (
+    <form onSubmit={onSubmit} noValidate>
+      <label>
+        CNIC
+        <input value={cnic} onChange={(e) => setCnic(e.target.value)} placeholder="35202-1234567-1" />
+      </label>
+      {touched && !cnicOk && <p role="alert">Enter a 13-digit CNIC, for example 35202-1234567-1.</p>}
+
+      <label>
+        Mobile
+        <input value={mobile} onChange={(e) => setMobile(e.target.value)} placeholder="0300 1234567" />
+      </label>
+      {touched && mobileE164 === null && <p role="alert">Enter a Pakistani mobile number.</p>}
+
+      <button type="submit">Sign up</button>
+    </form>
+  );
+}
+```
+
+The same functions plug into form libraries. For example, with React Hook Form:
+
+```tsx
+<input {...register('mobile', { validate: (v) => isValidMobile(v) || 'Enter a Pakistani mobile number' })} />
+```
+
+### Vue
+
+```vue
+<script setup lang="ts">
+import { computed, ref } from 'vue';
+import { formatIban, ibanBankCode, isValidIban } from '@asimcreative/pakistan-validators';
+
+const iban = ref('');
+const valid = computed(() => isValidIban(iban.value));
+const pretty = computed(() => formatIban(iban.value));
+const bank = computed(() => ibanBankCode(iban.value));
+</script>
+
+<template>
+  <label>
+    IBAN
+    <input v-model="iban" placeholder="PK36 SCBL 0000 0011 2345 6702" />
+  </label>
+
+  <p v-if="iban && !valid">This is not a valid Pakistani IBAN.</p>
+  <p v-else-if="valid">{{ pretty }} (bank code {{ bank }})</p>
+</template>
+```
+
+## API reference
+
+Every function accepts `unknown` and never throws.
+
+| Function | Returns | Description |
+| --- | --- | --- |
+| `isValidCnic(value)` | `boolean` | 13-digit CNIC, with dashes in both standard places or none. |
+| `formatCnic(value)` | `string \| null` | `XXXXX-XXXXXXX-X`. |
+| `normalizeCnic(value)` | `string \| null` | The 13 digits without dashes. |
+| `cnicGender(value)` | `'male' \| 'female' \| null` | From the last digit: odd is male, even is female. |
+| `normalizeMobile(value)` | `string \| null` | E.164 form, for example `+923001234567`. |
+| `isValidMobile(value)` | `boolean` | `true` when `normalizeMobile` returns a value. |
+| `formatMobile(value, style?)` | `string \| null` | `style` is a `MobileFormat`: `'e164'` (default), `'local'` or `'international'`. |
+| `isValidIban(value)` | `boolean` | Pakistani IBAN with a valid ISO 13616 mod-97 checksum. |
+| `formatIban(value)` | `string \| null` | Groups of four, for example `PK36 SCBL 0000 0011 2345 6702`. |
+| `normalizeIban(value)` | `string \| null` | Uppercase, no whitespace. |
+| `ibanBankCode(value)` | `string \| null` | The 4-letter bank code (characters 5 to 8), for example `SCBL`. |
+| `isValidNtn(value)` | `boolean` | 7 digits and a check digit, with an optional dash: `1234567-8`. |
+| `isValidPostalCode(value)` | `boolean` | 5 digits, not starting with `0`. |
+
+### Types and constants
+
+```ts
+type CnicGender = 'male' | 'female';
+type MobileFormat = 'e164' | 'local' | 'international';
+
+const MOBILE_FORMATS: readonly MobileFormat[]; // ['e164', 'local', 'international']
+```
+
+| Style | Example |
+| --- | --- |
+| `'e164'` | `+923001234567` |
+| `'local'` | `0300-1234567` |
+| `'international'` | `+92 300 1234567` |
+
+An unknown `style` at runtime falls back to `'e164'`.
+
+## Rules in detail
+
+These are format checks. They tell you a value is well formed. They cannot tell you that a CNIC was actually issued or that a bank account exists.
+
+| Data | Input accepted | Rule |
+| --- | --- | --- |
+| CNIC | string or integer | After trimming: `^[1-9]\d{4}(-?)\d{7}\1\d$`. Dashes are optional but must appear in both positions. |
+| Mobile | string or integer | ASCII whitespace, `-`, `(`, `)` and `.` are removed, then `^(?:\+92\|0092\|92\|0)(3\d{9})$` must match. The result is `+92` followed by the 10 captured digits. |
+| IBAN | string only | Whitespace removed and uppercased, then `^PK\d{2}[A-Z]{4}\d{16}$` (24 characters) and ISO 13616 mod-97 must equal 1. |
+| NTN | string or integer | After trimming: `^\d{7}-?\d$`. |
+| Postal code | string or integer | After trimming: `^[1-9]\d{4}$`. |
+
+Anything else (`null`, `undefined`, booleans, objects, arrays, `NaN`, non-integer numbers) is rejected.
+
+Integers work where they make sense: `isValidCnic(3520212345671)` and `isValidPostalCode(74200)` are `true`. A mobile number stored as an integer loses its leading `0`, so `3001234567` is rejected, while `923001234567` is accepted.
+
+## Parity with the PHP package
+
+This library is a port of the `Pakistan` helper class in [laravel-pakistan-rules](https://github.com/asimcreative/laravel-pakistan-rules), so a value accepted in the browser is also accepted by Laravel validation, and the other way round. To keep results identical, it copies PHP's behaviour where JavaScript would differ:
+
+- Trimming removes the same characters as PHP's `trim()` (space, `\t`, `\n`, `\r`, `\0`, `\x0B`). JavaScript's `String.prototype.trim()` also strips characters such as the non-breaking space and form feed. This library does not.
+- "Whitespace" means ASCII whitespace only, as in PHP regular expressions without the `u` flag. A non-breaking space inside a mobile number makes it invalid in both.
+- IBAN uppercasing only touches `a` to `z`, like PHP 8's `strtoupper()`.
+
+One difference is unavoidable. PHP rejects floats such as `3520212345671.0`, but JavaScript has a single number type and cannot tell `3520212345671.0` from `3520212345671`, so this library accepts it. Numbers that are not whole are always rejected.
+
+## Contributing
+
+Issues and pull requests are welcome at [github.com/asimcreative/pakistan-validators](https://github.com/asimcreative/pakistan-validators).
+
+```bash
+npm install
+npm test            # unit tests (vitest)
+npm run typecheck   # strict TypeScript check of src and tests
+npm run test:dist   # build ESM + CJS and load both builds
+```
+
+If you change a rule, please change it in [laravel-pakistan-rules](https://github.com/asimcreative/laravel-pakistan-rules) as well, so the two packages keep giving the same results.
+
+## License
+
+MIT. Copyright (c) 2026 [Muhammad Asim Saleem](https://www.asimsaleem.dev). See [LICENSE](LICENSE).

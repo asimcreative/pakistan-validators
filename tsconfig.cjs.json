@@ -1,0 +1,14 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "module": "CommonJS",
+    "moduleResolution": "Bundler",
+    "verbatimModuleSyntax": false,
+    "lib": ["ES2018"],
+    "rootDir": "src",
+    "outDir": "dist/cjs",
+    "declaration": true,
+    "sourceMap": false
+  },
+  "include": ["src"]
+}
