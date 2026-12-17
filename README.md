@@ -1,6 +1,8 @@
-# pakistan-validators
+# Pakistan Validators: CNIC, mobile number, IBAN, NTN and postal code validation in JavaScript
 
-Validate, normalise and format Pakistani CNICs, mobile numbers, IBANs, NTNs and postal codes, in the browser or in Node, with zero dependencies.
+pakistan-validators is a free, open-source JavaScript and TypeScript library for developers that validates, normalises and formats Pakistani CNICs, mobile numbers, IBANs, NTNs and postal codes, in the browser or in Node, with zero dependencies. It is built by [Muhammad Asim Saleem](https://www.asimsaleem.dev) and gives the same results as the Laravel package [laravel-pakistan-rules](https://github.com/asimcreative/laravel-pakistan-rules).
+
+**Install:** `npm install github:asimcreative/pakistan-validators` · **Try the same checks online:** [Pakistan Developer Toolkit](https://asimcreative.github.io/pk-dev-toolkit/)
 
 [![CI](https://github.com/asimcreative/pakistan-validators/actions/workflows/ci.yml/badge.svg)](https://github.com/asimcreative/pakistan-validators/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) [![TypeScript](https://img.shields.io/badge/language-TypeScript-3178c6.svg)](https://www.typescriptlang.org/) [![Dependencies: none](https://img.shields.io/badge/dependencies-none-brightgreen.svg)](package.json)
 
@@ -20,6 +22,7 @@ Validate, normalise and format Pakistani CNICs, mobile numbers, IBANs, NTNs and 
 - [API reference](#api-reference)
 - [Rules in detail](#rules-in-detail)
 - [Parity with the PHP package](#parity-with-the-php-package)
+- [FAQ](#faq)
 - [Contributing](#contributing)
 - [License](#license)
 
@@ -262,6 +265,32 @@ This library is a port of the `Pakistan` helper class in [laravel-pakistan-rules
 - IBAN uppercasing only touches `a` to `z`, like PHP 8's `strtoupper()`.
 
 One difference is unavoidable. PHP rejects floats such as `3520212345671.0`, but JavaScript has a single number type and cannot tell `3520212345671.0` from `3520212345671`, so this library accepts it. Numbers that are not whole are always rejected.
+
+## FAQ
+
+### How do I validate a CNIC number in JavaScript?
+
+Call `isValidCnic('35202-1234567-1')`. It accepts 13 digits with dashes in both standard places (`XXXXX-XXXXXXX-X`) or none, and `formatCnic` and `normalizeCnic` give you either form back. `cnicGender` reads the last digit: odd is male, even is female.
+
+### What is the regex for a Pakistani mobile number?
+
+After removing spaces, `-`, `(`, `)` and `.`, the number must match `^(?:\+92|0092|92|0)(3\d{9})$`. `isValidMobile` does this for you, and `normalizeMobile` returns the E.164 form such as `+923001234567`, so `0300-1234567`, `+92 300 1234567` and `00923001234567` all count as the same number.
+
+### Does it check the Pakistani IBAN checksum?
+
+Yes. `isValidIban` checks the `PK` format (24 characters: `PK`, two check digits, a 4-letter bank code and 16 digits) and the ISO 13616 mod-97 checksum. `ibanBankCode` returns the bank code, for example `SCBL`.
+
+### Can it tell me whether a CNIC or bank account is real?
+
+No. These are format checks: they tell you a value is well formed, not that a CNIC was issued or that an account exists.
+
+### Does it work with React, Vue, Next.js or plain HTML?
+
+Yes. It ships ESM and CommonJS builds with TypeScript types and no dependencies, so it works in Node 18+, in any modern browser and with bundlers such as Vite, webpack, Next.js and Nuxt. See [Usage](#usage) for React and Vue examples.
+
+### Is it free?
+
+Yes, it is free and open source under the MIT licence.
 
 ## Contributing
 
