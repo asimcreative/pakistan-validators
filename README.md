@@ -2,10 +2,7 @@
 
 Validate, normalise and format Pakistani CNICs, mobile numbers, IBANs, NTNs and postal codes, in the browser or in Node, with zero dependencies.
 
-[![CI](https://github.com/asimcreative/pakistan-validators/actions/workflows/ci.yml/badge.svg)](https://github.com/asimcreative/pakistan-validators/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![TypeScript](https://img.shields.io/badge/language-TypeScript-3178c6.svg)](https://www.typescriptlang.org/)
-[![Dependencies: none](https://img.shields.io/badge/dependencies-none-brightgreen.svg)](package.json)
+[![CI](https://github.com/asimcreative/pakistan-validators/actions/workflows/ci.yml/badge.svg)](https://github.com/asimcreative/pakistan-validators/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) [![TypeScript](https://img.shields.io/badge/language-TypeScript-3178c6.svg)](https://www.typescriptlang.org/) [![Dependencies: none](https://img.shields.io/badge/dependencies-none-brightgreen.svg)](package.json)
 
 - **Matches the PHP version.** Same rules and same results as the Laravel package [laravel-pakistan-rules](https://github.com/asimcreative/laravel-pakistan-rules). Your front end and back end accept exactly the same input.
 - **Accepts input as people type it.** `0300-1234567`, `+92 300 1234567` and `00923001234567` all normalise to `+923001234567`.
