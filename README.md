@@ -2,6 +2,7 @@
 
 Validate, normalise and format Pakistani CNICs, mobile numbers, IBANs, NTNs and postal codes, in the browser or in Node, with zero dependencies.
 
+[![CI](https://github.com/asimcreative/pakistan-validators/actions/workflows/ci.yml/badge.svg)](https://github.com/asimcreative/pakistan-validators/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![TypeScript](https://img.shields.io/badge/language-TypeScript-3178c6.svg)](https://www.typescriptlang.org/)
 [![Dependencies: none](https://img.shields.io/badge/dependencies-none-brightgreen.svg)](package.json)
