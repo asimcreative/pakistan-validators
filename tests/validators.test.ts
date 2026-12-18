@@ -136,6 +136,14 @@ describe('Mobile numbers', () => {
   it('exposes the list of styles', () => {
     expect(MOBILE_FORMATS).toEqual(['e164', 'local', 'international']);
   });
+
+  it('cannot be changed by a caller at runtime', () => {
+    const list = MOBILE_FORMATS as MobileFormat[];
+    expect(Object.isFrozen(MOBILE_FORMATS)).toBe(true);
+    expect(() => list.sort()).toThrow(TypeError);
+    expect(() => list.push('e164')).toThrow(TypeError);
+    expect(MOBILE_FORMATS).toEqual(['e164', 'local', 'international']);
+  });
 });
 
 describe('IBAN', () => {
