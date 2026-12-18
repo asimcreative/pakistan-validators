@@ -9,8 +9,12 @@ import { phpTrim, scalarString } from './internal.js';
  */
 export type MobileFormat = 'e164' | 'local' | 'international';
 
-/** The available {@link MobileFormat} values, handy for select boxes and tests. */
-export const MOBILE_FORMATS: readonly MobileFormat[] = ['e164', 'local', 'international'];
+/**
+ * The available {@link MobileFormat} values, handy for select boxes and tests.
+ * Frozen, so a caller that sorts or pushes to it cannot change the list for
+ * everyone else who imports it.
+ */
+export const MOBILE_FORMATS: readonly MobileFormat[] = Object.freeze(['e164', 'local', 'international'] as const);
 
 /** Separators people type: whitespace (ASCII, as PCRE's \s), dashes, brackets and dots. */
 const SEPARATORS = /[ \t\n\x0B\f\r\-().]+/g;

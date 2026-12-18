@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+### Fixed
+
+- `MOBILE_FORMATS` is now frozen at runtime. It was only `readonly` in TypeScript, so plain JavaScript that sorted or pushed to it (for example while building a select box) changed the shared list for every other importer.
+
 ## 1.0.1 - 2026-12-16
 
 ### Fixed
