@@ -12,6 +12,10 @@ All notable changes to this project are documented in this file. The format is b
 
 - `MOBILE_FORMATS` is now frozen at runtime. It was only `readonly` in TypeScript, so plain JavaScript that sorted or pushed to it (for example while building a select box) changed the shared list for every other importer.
 
+### Documentation
+
+- README: how to validate the tax number of an individual. FBR uses the CNIC for individuals, which `isValidNtn()` rejects, so a form for both has to check `isValidNtn(value) || isValidCnic(value)`. Also states that the last NTN digit is not verified as a check digit.
+
 ## 1.0.1 - 2026-12-16
 
 ### Fixed

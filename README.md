@@ -88,6 +88,7 @@ ibanBankCode('PK36SCBL0000001123456702');      // 'SCBL'
 
 // NTN and postal codes
 isValidNtn('1234567-8');       // true
+isValidNtn('35202-1234567-1'); // false (a CNIC; see "How do I validate the tax number of an individual?")
 isValidPostalCode('74200');    // true
 isValidPostalCode(44000);      // true (integers are accepted)
 ```
@@ -249,7 +250,7 @@ These are format checks. They tell you a value is well formed. They cannot tell 
 | CNIC | string or integer | After trimming: `^[1-9]\d{4}(-?)\d{7}\1\d$`. Dashes are optional but must appear in both positions. |
 | Mobile | string or integer | ASCII whitespace, `-` and `.` are removed, then a trunk zero in brackets after the country code (`+92 (0)300 1234567`), then other brackets. After that `^(?:\+92\|0092\|92\|0)(3\d{9})$` must match. The result is `+92` followed by the 10 captured digits. |
 | IBAN | string only | Whitespace removed and uppercased, then `^PK\d{2}[A-Z]{4}\d{16}$` (24 characters) and ISO 13616 mod-97 must equal 1. |
-| NTN | string or integer | After trimming: `^\d{7}-?\d$`. |
+| NTN | string or integer | After trimming: `^\d{7}-?\d$`. Only the format is checked; the last digit is not verified as a check digit. A CNIC is rejected. |
 | Postal code | string or integer | After trimming: `^[1-9]\d{4}$`. |
 
 Anything else (`null`, `undefined`, booleans, objects, arrays, `NaN`, non-integer numbers) is rejected.
@@ -275,6 +276,22 @@ Call `isValidCnic('35202-1234567-1')`. It accepts 13 digits with dashes in both 
 ### What is the regex for a Pakistani mobile number?
 
 After removing spaces, `-`, `(`, `)` and `.` (and a bracketed trunk zero after the country code, as in `+92 (0)300 1234567`), the number must match `^(?:\+92|0092|92|0)(3\d{9})$`. `isValidMobile` does this for you, and `normalizeMobile` returns the E.164 form such as `+923001234567`, so `0300-1234567`, `+92 300 1234567` and `00923001234567` all count as the same number.
+
+### How do I validate the tax number of an individual?
+
+FBR uses the 13-digit CNIC as the [registration number of an individual](https://fbr.gov.pk/categ/register-income-tax/51147/30846/71148), while companies and AOPs (associations of persons) get a separate NTN. A form that takes both should accept either:
+
+```js
+import { isValidCnic, isValidNtn } from '@asimcreative/pakistan-validators';
+
+const isTaxNumber = (value) => isValidNtn(value) || isValidCnic(value);
+
+isTaxNumber('1234567-8');       // true  (company or AOP)
+isTaxNumber('35202-1234567-1'); // true  (individual)
+isTaxNumber('1234567');         // false (the digit after the dash is missing)
+```
+
+This is the same check as `Ntn::make()->orCnic()` in the Laravel package.
 
 ### Does it check the Pakistani IBAN checksum?
 
