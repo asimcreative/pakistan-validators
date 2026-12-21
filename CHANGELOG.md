@@ -4,6 +4,10 @@ All notable changes to this project are documented in this file. The format is b
 
 ## Unreleased
 
+### Added
+
+- Mobile numbers with the trunk zero in brackets after the country code, such as `+92 (0)300 1234567`, are accepted and normalised to `+923001234567`. They were rejected, while `laravel-pakistan-rules` already accepts them. Without brackets (`+9203001234567`) the number is still rejected.
+
 ### Fixed
 
 - `MOBILE_FORMATS` is now frozen at runtime. It was only `readonly` in TypeScript, so plain JavaScript that sorted or pushed to it (for example while building a select box) changed the shared list for every other importer.

@@ -7,7 +7,7 @@ pakistan-validators is a free, open-source JavaScript and TypeScript library for
 [![CI](https://github.com/asimcreative/pakistan-validators/actions/workflows/ci.yml/badge.svg)](https://github.com/asimcreative/pakistan-validators/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) [![TypeScript](https://img.shields.io/badge/language-TypeScript-3178c6.svg)](https://www.typescriptlang.org/) [![Dependencies: none](https://img.shields.io/badge/dependencies-none-brightgreen.svg)](package.json)
 
 - **Matches the PHP version.** Same rules and same results as the Laravel package [laravel-pakistan-rules](https://github.com/asimcreative/laravel-pakistan-rules). Your front end and back end accept exactly the same input.
-- **Accepts input as people type it.** `0300-1234567`, `+92 300 1234567` and `00923001234567` all normalise to `+923001234567`.
+- **Accepts input as people type it.** `0300-1234567`, `+92 300 1234567`, `+92 (0)300 1234567` and `00923001234567` all normalise to `+923001234567`.
 - **Never throws.** Every function takes `unknown`. Bad input gives `false` or `null`.
 - **Small and typed.** ESM and CommonJS builds, TypeScript declarations included, tree-shakeable.
 
@@ -247,7 +247,7 @@ These are format checks. They tell you a value is well formed. They cannot tell 
 | Data | Input accepted | Rule |
 | --- | --- | --- |
 | CNIC | string or integer | After trimming: `^[1-9]\d{4}(-?)\d{7}\1\d$`. Dashes are optional but must appear in both positions. |
-| Mobile | string or integer | ASCII whitespace, `-`, `(`, `)` and `.` are removed, then `^(?:\+92\|0092\|92\|0)(3\d{9})$` must match. The result is `+92` followed by the 10 captured digits. |
+| Mobile | string or integer | ASCII whitespace, `-` and `.` are removed, then a trunk zero in brackets after the country code (`+92 (0)300 1234567`), then other brackets. After that `^(?:\+92\|0092\|92\|0)(3\d{9})$` must match. The result is `+92` followed by the 10 captured digits. |
 | IBAN | string only | Whitespace removed and uppercased, then `^PK\d{2}[A-Z]{4}\d{16}$` (24 characters) and ISO 13616 mod-97 must equal 1. |
 | NTN | string or integer | After trimming: `^\d{7}-?\d$`. |
 | Postal code | string or integer | After trimming: `^[1-9]\d{4}$`. |
@@ -274,7 +274,7 @@ Call `isValidCnic('35202-1234567-1')`. It accepts 13 digits with dashes in both 
 
 ### What is the regex for a Pakistani mobile number?
 
-After removing spaces, `-`, `(`, `)` and `.`, the number must match `^(?:\+92|0092|92|0)(3\d{9})$`. `isValidMobile` does this for you, and `normalizeMobile` returns the E.164 form such as `+923001234567`, so `0300-1234567`, `+92 300 1234567` and `00923001234567` all count as the same number.
+After removing spaces, `-`, `(`, `)` and `.` (and a bracketed trunk zero after the country code, as in `+92 (0)300 1234567`), the number must match `^(?:\+92|0092|92|0)(3\d{9})$`. `isValidMobile` does this for you, and `normalizeMobile` returns the E.164 form such as `+923001234567`, so `0300-1234567`, `+92 300 1234567` and `00923001234567` all count as the same number.
 
 ### Does it check the Pakistani IBAN checksum?
 
