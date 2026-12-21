@@ -204,6 +204,15 @@ describe('NTN', () => {
     expect(isValidNtn('1234567--8')).toBe(false);
   });
 
+  it('does not accept a CNIC, so a form for individuals has to check both (README FAQ)', () => {
+    const isTaxNumber = (value: unknown) => isValidNtn(value) || isValidCnic(value);
+
+    expect(isValidNtn('35202-1234567-1')).toBe(false);
+    expect(isTaxNumber('1234567-8')).toBe(true);
+    expect(isTaxNumber('35202-1234567-1')).toBe(true);
+    expect(isTaxNumber('1234567')).toBe(false);
+  });
+
   it.each(nonStrings)('rejects %s without throwing', (_label, value) => {
     expect(isValidNtn(value)).toBe(false);
   });
