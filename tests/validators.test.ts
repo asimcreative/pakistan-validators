@@ -93,6 +93,9 @@ describe('Mobile numbers', () => {
     ['country code without plus', '923001234567'],
     ['international prefix', '00923001234567'],
     ['brackets and dots', '(0300) 123.4567'],
+    ['bracketed trunk zero', '+92 (0)300 1234567'],
+    ['bracketed trunk zero, no spaces', '+92(0)3001234567'],
+    ['bracketed trunk zero after 0092', '0092 (0) 300-1234567'],
     ['surrounding whitespace', '  0300-1234567\n'],
     ['integer with country code', 923001234567],
   ])('normalizes %s', (_label, input) => {
@@ -106,6 +109,7 @@ describe('Mobile numbers', () => {
     ['too long', '030012345678'],
     ['not a 3 after the prefix', '04001234567'],
     ['other country', '+913001234567'],
+    ['trunk zero after country code without brackets', '+9203001234567'],
     ['letters', '0300-ABCDEFG'],
     ['integer loses leading zero', 3001234567],
     ['non-breaking space is not a separator (PCRE parity)', '0300 1234567'],

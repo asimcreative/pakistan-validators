@@ -16,8 +16,16 @@ export type MobileFormat = 'e164' | 'local' | 'international';
  */
 export const MOBILE_FORMATS: readonly MobileFormat[] = Object.freeze(['e164', 'local', 'international'] as const);
 
-/** Separators people type: whitespace (ASCII, as PCRE's \s), dashes, brackets and dots. */
-const SEPARATORS = /[ \t\n\x0B\f\r\-().]+/g;
+/** Separators people type: whitespace (ASCII, as PCRE's \s), dashes and dots. */
+const SEPARATORS = /[ \t\n\x0B\f\r\-.]+/g;
+
+/**
+ * "+92 (0)300 1234567": the bracketed trunk zero is dropped when dialling
+ * from abroad, so it is removed after a country code.
+ */
+const BRACKETED_TRUNK_ZERO = /^(\+92|0092|92)\(0\)/;
+
+const BRACKETS = /[()]/g;
 
 const MOBILE = /^(?:\+92|0092|92|0)(3\d{9})$/;
 
@@ -26,7 +34,8 @@ const MOBILE = /^(?:\+92|0092|92|0)(3\d{9})$/;
  * when it is not valid.
  *
  * Accepts the ways people actually type them: 03001234567, 0300-1234567,
- * 0300 1234567, +92 300 1234567, 923001234567 and 00923001234567.
+ * 0300 1234567, +92 300 1234567, 923001234567, 00923001234567 and, after a
+ * country code, the trunk zero in brackets: +92 (0)300 1234567.
  *
  * @example normalizeMobile('0300-1234567') // '+923001234567'
  */
@@ -37,7 +46,11 @@ export function normalizeMobile(value: unknown): string | null {
     return null;
   }
 
-  const match = MOBILE.exec(phpTrim(input).replace(SEPARATORS, ''));
+  const compact = phpTrim(input)
+    .replace(SEPARATORS, '')
+    .replace(BRACKETED_TRUNK_ZERO, '$1')
+    .replace(BRACKETS, '');
+  const match = MOBILE.exec(compact);
 
   return match === null ? null : `+92${match[1]}`;
 }
