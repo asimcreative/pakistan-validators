@@ -3,7 +3,9 @@ import { asciiUpper } from './internal.js';
 /** PCRE's \s in non-Unicode mode: space, \t, \n, \x0B, \f and \r. */
 const WHITESPACE = /[ \t\n\x0B\f\r]+/g;
 
-const PK_IBAN = /^PK\d{2}[A-Z]{4}\d{16}$/;
+// PK2!n4!a16!c in the SWIFT IBAN registry: the 16-character account part may
+// contain letters as well as digits.
+const PK_IBAN = /^PK\d{2}[A-Z]{4}[A-Z0-9]{16}$/;
 
 function compactIban(value: unknown): string | null {
   if (typeof value !== 'string') {
@@ -32,9 +34,9 @@ function ibanChecksum(iban: string): number {
 
 /**
  * Checks a Pakistani IBAN: 24 characters made of PK, 2 check digits, a
- * 4-letter bank code and a 16-digit account number. The check digits are
- * verified with the ISO 13616 mod-97 algorithm. Spaces and lowercase are
- * accepted. Only strings are accepted.
+ * 4-letter bank code and a 16-character account number (letters or digits).
+ * The check digits are verified with the ISO 13616 mod-97 algorithm. Spaces
+ * and lowercase are accepted. Only strings are accepted.
  *
  * @example isValidIban('PK36 SCBL 0000 0011 2345 6702') // true
  * @example isValidIban('PK37SCBL0000001123456702')      // false (bad check digits)

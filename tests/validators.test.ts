@@ -158,8 +158,19 @@ describe('IBAN', () => {
     expect(isValidIban('\tPK36 SCBL\n0000 0011 2345 6702 ')).toBe(true);
   });
 
+  it('accepts letters in the account part, as the IBAN registry allows (PK2!n4!a16!c)', () => {
+    expect(isValidIban('PK42HABB0012ZX34567890AB')).toBe(true);
+    expect(isValidIban('pk42 habb 0012 zx34 5678 90ab')).toBe(true);
+    expect(formatIban('pk42habb0012zx34567890ab')).toBe('PK42 HABB 0012 ZX34 5678 90AB');
+    expect(normalizeIban('PK42 HABB 0012 ZX34 5678 90AB')).toBe('PK42HABB0012ZX34567890AB');
+    expect(ibanBankCode('PK42HABB0012ZX34567890AB')).toBe('HABB');
+  });
+
   it.each([
     ['wrong check digits', 'PK37SCBL0000001123456702'],
+    ['letters in the account part with wrong check digits', 'PK43HABB0012ZX34567890AB'],
+    ['changed letter in the account part', 'PK42HABB0012ZY34567890AB'],
+    ['punctuation in the account part', 'PK36SCBL000000112345670_'],
     ['changed account digit', 'PK36SCBL0000001123456703'],
     ['swapped account digits', 'PK36SCBL0000001123456720'],
     ['other country', 'GB82WEST12345698765432'],
