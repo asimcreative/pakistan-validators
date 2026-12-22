@@ -249,7 +249,7 @@ These are format checks. They tell you a value is well formed. They cannot tell 
 | --- | --- | --- |
 | CNIC | string or integer | After trimming: `^[1-9]\d{4}(-?)\d{7}\1\d$`. Dashes are optional but must appear in both positions. |
 | Mobile | string or integer | ASCII whitespace, `-` and `.` are removed, then a trunk zero in brackets after the country code (`+92 (0)300 1234567`), then other brackets. After that `^(?:\+92\|0092\|92\|0)(3\d{9})$` must match. The result is `+92` followed by the 10 captured digits. |
-| IBAN | string only | Whitespace removed and uppercased, then `^PK\d{2}[A-Z]{4}\d{16}$` (24 characters) and ISO 13616 mod-97 must equal 1. |
+| IBAN | string only | Whitespace removed and uppercased, then `^PK\d{2}[A-Z]{4}[A-Z0-9]{16}$` (24 characters; the account part may contain letters, as the IBAN registry allows) and ISO 13616 mod-97 must equal 1. |
 | NTN | string or integer | After trimming: `^\d{7}-?\d$`. Only the format is checked; the last digit is not verified as a check digit. A CNIC is rejected. |
 | Postal code | string or integer | After trimming: `^[1-9]\d{4}$`. |
 
@@ -295,7 +295,7 @@ This is the same check as `Ntn::make()->orCnic()` in the Laravel package.
 
 ### Does it check the Pakistani IBAN checksum?
 
-Yes. `isValidIban` checks the `PK` format (24 characters: `PK`, two check digits, a 4-letter bank code and 16 digits) and the ISO 13616 mod-97 checksum. `ibanBankCode` returns the bank code, for example `SCBL`.
+Yes. `isValidIban` checks the `PK` format (24 characters: `PK`, two check digits, a 4-letter bank code and a 16-character account number of letters or digits) and the ISO 13616 mod-97 checksum. `ibanBankCode` returns the bank code, for example `SCBL`.
 
 ### Can it tell me whether a CNIC or bank account is real?
 
