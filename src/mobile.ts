@@ -27,6 +27,12 @@ const BRACKETED_TRUNK_ZERO = /^(\+92|0092|92)\(0\)/;
 
 const BRACKETS = /[()]/g;
 
+/**
+ * Brackets must come in non-empty, non-nested pairs, as in "(0300) 1234567".
+ * A stray "(" or ")" means the number was mistyped.
+ */
+const BALANCED_BRACKETS = /^[^()]*(?:\([^()]+\)[^()]*)*$/;
+
 const MOBILE = /^(?:\+92|0092|92|0)(3\d{9})$/;
 
 /**
@@ -46,10 +52,13 @@ export function normalizeMobile(value: unknown): string | null {
     return null;
   }
 
-  const compact = phpTrim(input)
-    .replace(SEPARATORS, '')
-    .replace(BRACKETED_TRUNK_ZERO, '$1')
-    .replace(BRACKETS, '');
+  const stripped = phpTrim(input).replace(SEPARATORS, '');
+
+  if (!BALANCED_BRACKETS.test(stripped)) {
+    return null;
+  }
+
+  const compact = stripped.replace(BRACKETED_TRUNK_ZERO, '$1').replace(BRACKETS, '');
   const match = MOBILE.exec(compact);
 
   return match === null ? null : `+92${match[1]}`;

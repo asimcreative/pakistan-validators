@@ -114,6 +114,10 @@ describe('Mobile numbers', () => {
     ['integer loses leading zero', 3001234567],
     ['non-breaking space is not a separator (PCRE parity)', '0300 1234567'],
     ['plus in the middle', '0300+1234567'],
+    ['unbalanced closing bracket', '0300-1234567)'],
+    ['unbalanced opening bracket', '(0300 1234567'],
+    ['nested brackets', '((0300)) 1234567'],
+    ['empty brackets', '() 0300-1234567'],
   ])('rejects %s', (_label, input) => {
     expect(normalizeMobile(input)).toBeNull();
     expect(isValidMobile(input)).toBe(false);
