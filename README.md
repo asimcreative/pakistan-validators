@@ -248,7 +248,7 @@ These are format checks. They tell you a value is well formed. They cannot tell 
 | Data | Input accepted | Rule |
 | --- | --- | --- |
 | CNIC | string or integer | After trimming: `^[1-9]\d{4}(-?)\d{7}\1\d$`. Dashes are optional but must appear in both positions. |
-| Mobile | string or integer | ASCII whitespace, `-` and `.` are removed, then a trunk zero in brackets after the country code (`+92 (0)300 1234567`), then other brackets. After that `^(?:\+92\|0092\|92\|0)(3\d{9})$` must match. The result is `+92` followed by the 10 captured digits. |
+| Mobile | string or integer | ASCII whitespace, `-` and `.` are removed, then a trunk zero in brackets after the country code (`+92 (0)300 1234567`), then other brackets, which must come in non-empty, non-nested pairs. After that `^(?:\+92\|0092\|92\|0)(3\d{9})$` must match. The result is `+92` followed by the 10 captured digits. |
 | IBAN | string only | Whitespace removed and uppercased, then `^PK\d{2}[A-Z]{4}[A-Z0-9]{16}$` (24 characters; the account part may contain letters, as the IBAN registry allows) and ISO 13616 mod-97 must equal 1. |
 | NTN | string or integer | After trimming: `^\d{7}-?\d$`. Only the format is checked; the last digit is not verified as a check digit. A CNIC is rejected. |
 | Postal code | string or integer | After trimming: `^[1-9]\d{4}$`. |
@@ -275,7 +275,7 @@ Call `isValidCnic('35202-1234567-1')`. It accepts 13 digits with dashes in both 
 
 ### What is the regex for a Pakistani mobile number?
 
-After removing spaces, `-`, `(`, `)` and `.` (and a bracketed trunk zero after the country code, as in `+92 (0)300 1234567`), the number must match `^(?:\+92|0092|92|0)(3\d{9})$`. `isValidMobile` does this for you, and `normalizeMobile` returns the E.164 form such as `+923001234567`, so `0300-1234567`, `+92 300 1234567` and `00923001234567` all count as the same number.
+After removing spaces, `-`, `(`, `)` and `.` (brackets must be in matching pairs, so `0300-1234567)` is rejected, and a bracketed trunk zero after the country code, as in `+92 (0)300 1234567`), the number must match `^(?:\+92|0092|92|0)(3\d{9})$`. `isValidMobile` does this for you, and `normalizeMobile` returns the E.164 form such as `+923001234567`, so `0300-1234567`, `+92 300 1234567` and `00923001234567` all count as the same number.
 
 ### How do I validate the tax number of an individual?
 

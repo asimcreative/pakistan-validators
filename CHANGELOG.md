@@ -7,6 +7,7 @@ All notable changes to this project are documented in this file. The format is b
 ### Fixed
 
 - IBAN: the 16-character account part was accepted only as digits. The SWIFT IBAN registry defines Pakistani IBANs as `PK2!n4!a16!c`, so the account part may also contain letters, and a valid IBAN such as `PK42 HABB 0012 ZX34 5678 90AB` was rejected. Letters are now accepted there; the mod-97 check is unchanged. Same change as in `laravel-pakistan-rules`.
+- Mobile: unbalanced brackets were accepted, so `0300-1234567)` or `(0300 1234567` normalised as a valid number. Brackets must now come in non-empty, non-nested pairs, as in `(0300) 1234567` or `+92 (0)300 1234567`. Same change as in `laravel-pakistan-rules`.
 
 ## 1.1.0 - 2026-12-21
 
