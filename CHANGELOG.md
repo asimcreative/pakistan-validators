@@ -2,11 +2,15 @@
 
 All notable changes to this project are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
-## Unreleased
+## 1.2.0 - 2026-12-24
 
 ### Added
 
 - Digits typed on an Urdu or Arabic keyboard are accepted. Urdu/Persian digits (`۰` to `۹`, U+06F0 to U+06F9) and Eastern Arabic digits (`٠` to `٩`, U+0660 to U+0669) are read as `0` to `9` by every validator, and the normalise and format functions return plain `0` to `9`. Before, a valid CNIC such as `۳۵۲۰۲-۱۲۳۴۵۶۷-۱` or a mobile number such as `۰۳۰۰-۱۲۳۴۵۶۷` was rejected. The format rules themselves are unchanged. Same change as in `laravel-pakistan-rules`.
+
+### Changed
+
+- Published on npm as `@asimcreative/pakistan-validators`. The README installs it with `npm install @asimcreative/pakistan-validators` and imports it in the browser from jsDelivr; installing from GitHub still works.
 
 ### Fixed
 
