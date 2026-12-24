@@ -253,6 +253,8 @@ These are format checks. They tell you a value is well formed. They cannot tell 
 | NTN | string or integer | After trimming: `^\d{7}-?\d$`. Only the format is checked; the last digit is not verified as a check digit. A CNIC is rejected. |
 | Postal code | string or integer | After trimming: `^[1-9]\d{4}$`. |
 
+Before any rule runs, digits typed on an Urdu or Arabic keyboard (`۰` to `۹`, U+06F0 to U+06F9, and `٠` to `٩`, U+0660 to U+0669) are turned into `0` to `9`, so `۳۵۲۰۲-۱۲۳۴۵۶۷-۱` is a valid CNIC and `normalizeCnic()` returns `3520212345671`. No other Unicode digits are converted.
+
 Anything else (`null`, `undefined`, booleans, objects, arrays, `NaN`, non-integer numbers) is rejected.
 
 Integers work where they make sense: `isValidCnic(3520212345671)` and `isValidPostalCode(74200)` are `true`. A mobile number stored as an integer loses its leading `0`, so `3001234567` is rejected, while `923001234567` is accepted.
@@ -264,6 +266,7 @@ This library is a port of the `Pakistan` helper class in [laravel-pakistan-rules
 - Trimming removes the same characters as PHP's `trim()` (space, `\t`, `\n`, `\r`, `\0`, `\x0B`). JavaScript's `String.prototype.trim()` also strips characters such as the non-breaking space and form feed. This library does not.
 - "Whitespace" means ASCII whitespace only, as in PHP regular expressions without the `u` flag. A non-breaking space inside a mobile number makes it invalid in both.
 - IBAN uppercasing only touches `a` to `z`, like PHP 8's `strtoupper()`.
+- Urdu and Arabic keyboard digits are turned into `0` to `9` with the same mapping in both packages.
 
 One difference is unavoidable. PHP rejects floats such as `3520212345671.0`, but JavaScript has a single number type and cannot tell `3520212345671.0` from `3520212345671`, so this library accepts it. Numbers that are not whole are always rejected.
 

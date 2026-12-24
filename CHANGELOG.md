@@ -4,6 +4,10 @@ All notable changes to this project are documented in this file. The format is b
 
 ## Unreleased
 
+### Added
+
+- Digits typed on an Urdu or Arabic keyboard are accepted. Urdu/Persian digits (`۰` to `۹`, U+06F0 to U+06F9) and Eastern Arabic digits (`٠` to `٩`, U+0660 to U+0669) are read as `0` to `9` by every validator, and the normalise and format functions return plain `0` to `9`. Before, a valid CNIC such as `۳۵۲۰۲-۱۲۳۴۵۶۷-۱` or a mobile number such as `۰۳۰۰-۱۲۳۴۵۶۷` was rejected. The format rules themselves are unchanged. Same change as in `laravel-pakistan-rules`.
+
 ### Fixed
 
 - IBAN: the 16-character account part was accepted only as digits. The SWIFT IBAN registry defines Pakistani IBANs as `PK2!n4!a16!c`, so the account part may also contain letters, and a valid IBAN such as `PK42 HABB 0012 ZX34 5678 90AB` was rejected. Letters are now accepted there; the mod-97 check is unchanged. Same change as in `laravel-pakistan-rules`.
