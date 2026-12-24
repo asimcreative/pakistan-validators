@@ -2,9 +2,9 @@
 
 pakistan-validators is a free, open-source JavaScript and TypeScript library for developers that validates, normalises and formats Pakistani CNICs, mobile numbers, IBANs, NTNs and postal codes, in the browser or in Node, with zero dependencies. It is built by [Muhammad Asim Saleem](https://www.asimsaleem.dev) and gives the same results as the Laravel package [laravel-pakistan-rules](https://github.com/asimcreative/laravel-pakistan-rules).
 
-**Install:** `npm install github:asimcreative/pakistan-validators` · **Try the same checks online:** [Pakistan Developer Toolkit](https://asimcreative.github.io/pk-dev-toolkit/)
+**Install:** `npm install @asimcreative/pakistan-validators` · **Try the same checks online:** [Pakistan Developer Toolkit](https://asimcreative.github.io/pk-dev-toolkit/)
 
-[![CI](https://github.com/asimcreative/pakistan-validators/actions/workflows/ci.yml/badge.svg)](https://github.com/asimcreative/pakistan-validators/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) [![TypeScript](https://img.shields.io/badge/language-TypeScript-3178c6.svg)](https://www.typescriptlang.org/) [![Dependencies: none](https://img.shields.io/badge/dependencies-none-brightgreen.svg)](package.json)
+[![CI](https://github.com/asimcreative/pakistan-validators/actions/workflows/ci.yml/badge.svg)](https://github.com/asimcreative/pakistan-validators/actions/workflows/ci.yml) [![npm](https://img.shields.io/npm/v/@asimcreative/pakistan-validators.svg)](https://www.npmjs.com/package/@asimcreative/pakistan-validators) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) [![TypeScript](https://img.shields.io/badge/language-TypeScript-3178c6.svg)](https://www.typescriptlang.org/) [![Dependencies: none](https://img.shields.io/badge/dependencies-none-brightgreen.svg)](package.json)
 
 - **Matches the PHP version.** Same rules and same results as the Laravel package [laravel-pakistan-rules](https://github.com/asimcreative/laravel-pakistan-rules). Your front end and back end accept exactly the same input.
 - **Accepts input as people type it.** `0300-1234567`, `+92 300 1234567`, `+92 (0)300 1234567` and `00923001234567` all normalise to `+923001234567`.
@@ -29,10 +29,10 @@ pakistan-validators is a free, open-source JavaScript and TypeScript library for
 ## Installation
 
 ```bash
-npm install github:asimcreative/pakistan-validators
+npm install @asimcreative/pakistan-validators
 ```
 
-Not on npm yet, so npm installs it straight from GitHub. npm builds the ESM and CommonJS files during the install (the `prepare` script runs the TypeScript compiler), so the first install takes a little longer. You still import it as `@asimcreative/pakistan-validators`, the name in its `package.json`.
+Or with another package manager: `pnpm add @asimcreative/pakistan-validators`, `yarn add @asimcreative/pakistan-validators`.
 
 Works in Node 18+ and in any modern browser or bundler (Vite, webpack, Next.js, Nuxt and others).
 
@@ -95,21 +95,14 @@ isValidPostalCode(44000);      // true (integers are accepted)
 
 ### Browser
 
-There is no CDN build yet, because the package is not on npm. Use a bundler (see below), or build the files once and serve them with your site:
-
-```bash
-npm install && npm run build   # writes dist/esm/*.js
-# copy dist/esm/ to your site, for example as /js/pakistan-validators/
-```
-
-Then import the ES module from where you put it:
+Import the ES module straight from a CDN, with no build step:
 
 ```html
 <input id="cnic" placeholder="35202-1234567-1">
 <p id="result"></p>
 
 <script type="module">
-  import { isValidCnic, formatCnic } from '/js/pakistan-validators/index.js';
+  import { isValidCnic, formatCnic } from 'https://cdn.jsdelivr.net/npm/@asimcreative/pakistan-validators@1/dist/esm/index.js';
 
   const input = document.querySelector('#cnic');
   const result = document.querySelector('#result');
@@ -122,7 +115,7 @@ Then import the ES module from where you put it:
 </script>
 ```
 
-With a bundler, import it the same way as in Node.
+To host it yourself instead, copy `node_modules/@asimcreative/pakistan-validators/dist/esm/` to your site and import `index.js` from there. With a bundler, import it the same way as in Node.
 
 ### React form
 
