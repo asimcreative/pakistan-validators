@@ -53,7 +53,7 @@ describe('CNIC', () => {
     ['spaces inside', '35202 1234567 1'],
     ['empty', ''],
     ['form feed is not trimmed (PHP trim parity)', '35202-1234567-1\f'],
-    ['non-ASCII digits', '٣٥٢٠٢-١٢٣٤٥٦٧-١'],
+    ['non-digit Unicode characters', '٣٥٢٠٢-١٢٣٤٥٦٧-x'],
   ])('rejects %s', (_label, cnic) => {
     expect(isValidCnic(cnic)).toBe(false);
   });
@@ -247,5 +247,36 @@ describe('Postal codes', () => {
 
   it.each(nonStrings)('rejects %s without throwing', (_label, value) => {
     expect(isValidPostalCode(value)).toBe(false);
+  });
+});
+
+describe('Urdu and Arabic keyboard digits', () => {
+  it('reads Urdu/Persian digits (U+06F0-U+06F9) as 0-9', () => {
+    expect(formatCnic('۳۵۲۰۲-۱۲۳۴۵۶۷-۱')).toBe('35202-1234567-1');
+    expect(normalizeCnic('۳۵۲۰۲۱۲۳۴۵۶۷۱')).toBe('3520212345671');
+    expect(cnicGender('۳۵۲۰۲-۱۲۳۴۵۶۷-۴')).toBe('female');
+    expect(normalizeMobile('۰۳۰۰-۱۲۳۴۵۶۷')).toBe('+923001234567');
+    expect(formatMobile('+۹۲ ۳۰۰ ۱۲۳۴۵۶۷', 'local')).toBe('0300-1234567');
+    expect(isValidNtn('۱۲۳۴۵۶۷-۸')).toBe(true);
+    expect(isValidPostalCode('۷۴۲۰۰')).toBe(true);
+    expect(normalizeIban('PK۳۶ SCBL ۰۰۰۰ ۰۰۱۱ ۲۳۴۵ ۶۷۰۲')).toBe('PK36SCBL0000001123456702');
+  });
+
+  it('reads Eastern Arabic digits (U+0660-U+0669) as 0-9', () => {
+    expect(normalizeCnic('٣٥٢٠٢-١٢٣٤٥٦٧-١')).toBe('3520212345671');
+    expect(normalizeMobile('٠٣٠٠١٢٣٤٥٦٧')).toBe('+923001234567');
+  });
+
+  it('treats a mix of Urdu and ASCII digits as one number', () => {
+    expect(normalizeCnic('35202-۱۲۳۴۵۶۷-1')).toBe('3520212345671');
+  });
+
+  it('still applies the format rules', () => {
+    expect(isValidCnic('۳۵۲۰۲-۱۲۳۴۵۶-۱')).toBe(false);
+    expect(isValidCnic('۰۵۲۰۲-۱۲۳۴۵۶۷-۱')).toBe(false);
+    expect(isValidMobile('۰۲۱-۳۴۵۶۷۸۹۰')).toBe(false);
+    expect(isValidNtn('۱۲۳۴۵۶-۷')).toBe(false);
+    expect(isValidPostalCode('۰۴۲۰۰')).toBe(false);
+    expect(isValidIban('PK۳۷SCBL0000001123456702')).toBe(false);
   });
 });

@@ -1,4 +1,4 @@
-import { asciiUpper } from './internal.js';
+import { asciiUpper, localDigitsToAscii } from './internal.js';
 
 /** PCRE's \s in non-Unicode mode: space, \t, \n, \x0B, \f and \r. */
 const WHITESPACE = /[ \t\n\x0B\f\r]+/g;
@@ -12,7 +12,7 @@ function compactIban(value: unknown): string | null {
     return null;
   }
 
-  return asciiUpper(value.replace(WHITESPACE, ''));
+  return asciiUpper(localDigitsToAscii(value).replace(WHITESPACE, ''));
 }
 
 /** ISO 13616 mod-97, computed in chunks so it never exceeds safe integer range. */
