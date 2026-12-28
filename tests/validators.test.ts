@@ -280,3 +280,28 @@ describe('Urdu and Arabic keyboard digits', () => {
     expect(isValidIban('PK۳۷SCBL0000001123456702')).toBe(false);
   });
 });
+
+describe('Invisible marks pasted with a number', () => {
+  it('treats a mobile number mixing ASCII and Urdu digits as one number', () => {
+    expect(normalizeMobile('0300-۱۲۳۴567')).toBe('+923001234567');
+    expect(normalizeMobile('+92 ۳00 1234۵۶۷')).toBe('+923001234567');
+  });
+
+  it('ignores direction marks, embeddings, zero-width characters and the BOM', () => {
+    expect(normalizeMobile('‪+92 300 1234567‬')).toBe('+923001234567');
+    expect(normalizeMobile('‎0300-1234567‎')).toBe('+923001234567');
+    expect(normalizeMobile('⁦۰۳۰۰-۱۲۳۴۵۶۷⁩')).toBe('+923001234567');
+    expect(normalizeCnic('35202-1234567-1‏')).toBe('3520212345671');
+    expect(normalizeCnic('﻿3520212345671')).toBe('3520212345671');
+    expect(normalizeCnic('35202؜-1234567​-1')).toBe('3520212345671');
+    expect(isValidNtn('‏1234567-8')).toBe(true);
+    expect(isValidPostalCode('‎74200')).toBe(true);
+    expect(normalizeIban('‪PK36 SCBL 0000 0011 2345 6702‬')).toBe('PK36SCBL0000001123456702');
+  });
+
+  it('does not rescue an invalid number', () => {
+    expect(isValidCnic('‏35202-123456-1')).toBe(false);
+    expect(isValidMobile('‪021-34567890‬')).toBe(false);
+    expect(isValidMobile('‎')).toBe(false);
+  });
+});
