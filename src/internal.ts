@@ -9,7 +9,8 @@ const PHP_TRIM = /^[ \t\n\r\0\x0B]+|[ \t\n\r\0\x0B]+$/g;
 
 /**
  * Converts accepted input to a string: strings with Arabic and Urdu digits
- * turned into 0-9, safe integers via String(). Anything else (null, floats,
+ * turned into 0-9 and invisible formatting characters removed, safe integers
+ * via String(). Anything else (null, floats,
  * objects, ...) returns null.
  */
 export function scalarString(value: unknown): string | null {
@@ -28,11 +29,21 @@ export function scalarString(value: unknown): string | null {
 const LOCAL_DIGITS = /[\u0660-\u0669\u06F0-\u06F9]/g;
 
 /**
- * Turns digits typed on an Arabic or Urdu keyboard into 0-9, so such input is
- * checked like any other. Same mapping as the companion PHP package.
+ * Invisible formatting characters that copy and paste carries along, mostly
+ * from right-to-left text such as Urdu: zero-width space, joiners and
+ * direction marks (U+200B-U+200F), embeddings and overrides (U+202A-U+202E),
+ * the word joiner (U+2060), isolates (U+2066-U+2069), the Arabic letter mark
+ * (U+061C) and the byte order mark (U+FEFF).
+ */
+const INVISIBLE = /[\u200B-\u200F\u202A-\u202E\u2060\u2066-\u2069\u061C\uFEFF]/g;
+
+/**
+ * Removes invisible formatting characters and turns digits typed on an Arabic
+ * or Urdu keyboard into 0-9, so such input is checked like any other. Same
+ * rules as the companion PHP package.
  */
 export function localDigitsToAscii(value: string): string {
-  return value.replace(LOCAL_DIGITS, (digit) => String(digit.charCodeAt(0) % 16));
+  return value.replace(INVISIBLE, '').replace(LOCAL_DIGITS, (digit) => String(digit.charCodeAt(0) % 16));
 }
 
 export function phpTrim(value: string): string {
